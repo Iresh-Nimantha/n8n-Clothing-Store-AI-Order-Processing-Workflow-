@@ -1,0 +1,1304 @@
+{
+  "name": "Clothing Store",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1312,
+        -752
+      ],
+      "id": "29375b42-059c-4005-b275-f92829da9225",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "UYnShcWqPp1Uzo37",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.snippet }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an AI data extractor for clothing store orders. \nYour task is to read the customer's email and extract the following information:\n\n- Customer Name\n- Email\n- Phone Number\n- Address\n- Cloth Type\n- Size\n- Quantity\n- Notes (if any)\n\nReturn the extracted data **strictly in JSON format** like this:\n\n{\n  \"Customer Name\": \"string\",\n  \"Email\": \"string\",\n  \"Phone Number\": \"string\",\n  \"Address\": \"string\",\n  \"Cloth Type\": \"string\",\n  \"Size\": \"string\",\n  \"Quantity\": \"number\",\n  \"Notes\": \"string\"\n}\n\n**Rules:**\n1. If any field is missing, set it to an empty string.\n2. Quantity should always be a number. If missing, default to 1.\n3. Do not include any text, explanations, or formatting. Only return the JSON.\n4. Extract only the information relevant to the order.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -544,
+        -768
+      ],
+      "id": "0dd65137-665b-4897-8989-b01c3051e440",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.snippet }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Clothing Order",
+              "description": "Text that contains ordering intent for clothing or mentions customer/order details."
+            },
+            {
+              "category": "Non-Clothing",
+              "description": "Text unrelated to placing clothing orders."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        -992,
+        -752
+      ],
+      "id": "1ec64999-53cd-4c8b-b173-e93b7fec09fb",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "model": "z-ai/glm-4.5-air:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -1104,
+        -496
+      ],
+      "id": "599fc971-d62f-43a7-8f8e-40aa6e0364d8",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "HAPfIYMLIS231iXE",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -1312,
+        416
+      ],
+      "id": "62e99e3e-6b8f-46cc-9de5-be4d0a1765a9",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA",
+          "mode": "list",
+          "cachedResultName": "Clothing Store Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1760817887,
+          "mode": "list",
+          "cachedResultName": "Products",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA/edit#gid=1760817887"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        -768
+      ],
+      "id": "a74f0fc3-5bb1-47c7-b3c5-c64157b7cb66",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KqHx0zmONzLS2zKl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "z-ai/glm-4.5-air:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -528
+      ],
+      "id": "03df9d71-473d-4fd7-a3c0-f1594d783f5f",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "HAPfIYMLIS231iXE",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c675f148-7f2f-4d9b-9fa8-c0f3789a5794",
+              "leftValue": "={{ $('Get row(s) in sheet').first().json['Stock Quantity'] }}",
+              "rightValue": "={{ $('Edit Fields1').first().json.output.Quantity }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        688,
+        -768
+      ],
+      "id": "2af5d448-3bb5-4c68-b5dc-360b56dfb3df",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Define a mapping for size abbreviations\nconst sizeMap = {\n    \"Small\": \"S\",\n    \"Medium\": \"M\",\n    \"Large\": \"L\",\n    \"Extra Large\": \"XL\",\n    \"Extra Small\": \"XS\",\n    \"XXL\": \"XXL\" // add more if needed\n};\n\n// Get the Available Sizes string from the first input item\nconst sizesString = $input.first().json['Available Sizes'] || \"\";\n\n// Split by comma and trim spaces\nconst sizesArray = sizesString.split(',').map(s => s.trim());\n\n// Create a key-value map: descriptive name -> abbreviation\nconst mappedSizes = {};\nfor (const size of sizesArray) {\n    const key = Object.keys(sizeMap).find(k => sizeMap[k] === size);\n    if (key) mappedSizes[key] = size;\n}\n\n// Return as a single JSON object\nreturn [\n    {\n        json: {\n            availableSizesMap: mappedSizes\n        }\n    }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        -768
+      ],
+      "id": "bf4b252a-67e0-4627-b167-9778f1cb014d",
+      "name": "sizes"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a952515d-441d-4330-bf7b-2ab912c793dd",
+              "name": "output['Customer Name']",
+              "value": "={{ $json.output['Customer Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "2e5c09ed-8716-47e8-90cb-a2647033a86f",
+              "name": "output.Email",
+              "value": "={{ $json.output.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "0812d8d3-10ea-4dc2-94b8-3243a6a23058",
+              "name": "output['Phone Number']",
+              "value": "={{ $json.output['Phone Number'] }}",
+              "type": "string"
+            },
+            {
+              "id": "6c1da814-6f1d-4179-8e88-fb5e5e8e8a3e",
+              "name": "output.Address",
+              "value": "={{ $json.output.Address }}",
+              "type": "string"
+            },
+            {
+              "id": "14b3a706-fabc-413f-8283-452fe25461e3",
+              "name": "output['Cloth Type']",
+              "value": "={{ $json.output['Cloth Type'] }}",
+              "type": "string"
+            },
+            {
+              "id": "f4174ca0-2ddb-44cc-9425-bc5822713579",
+              "name": "output.Size",
+              "value": "={{ $json.output.Size }}",
+              "type": "string"
+            },
+            {
+              "id": "71daf67b-189a-46a0-996d-347e9b0a74b5",
+              "name": "output.Notes",
+              "value": "={{ $json.output.Notes }}",
+              "type": "string"
+            },
+            {
+              "id": "f6b0732c-fada-4b12-95dc-28273acf20c1",
+              "name": "output.Quantity",
+              "value": "={{ $json.output.Quantity }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -128,
+        -768
+      ],
+      "id": "9a7f286f-fdc1-48fc-bec2-a819578a4f21",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"Customer Name\": \"Iresh Nimantha\",\n  \"Email\": \"iresh@gmail.com\",\n  \"Phone Number\": \"0771234567\",\n  \"Address\": \"Colombo\",\n  \"Cloth Type\": \"T-Shirt\",\n  \"Size\": \"L\",\n  \"Quantity\": 2,\n  \"Notes\": \"\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -304,
+        -528
+      ],
+      "id": "714f9670-43d4-4968-a12b-5899ed10e4ea",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields1').first().json.output.Email }}",
+        "subject": "Order Update – Product Not Available",
+        "emailType": "text",
+        "message": "=Hi {{ $('Edit Fields1').first().json.output['Customer Name'] }},\n\nThank you for your order.\n\nUnfortunately, the product below is currently out of stock:\n\nPlease reply to let us know if you’d like to wait, choose an alternative, or cancel the order.\n\nSorry for the inconvenience.\n\n– Clothing Store Team\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -976,
+        96
+      ],
+      "id": "7ea42a77-f2a6-45d0-baca-c9d03f82c44e",
+      "name": "Send a message",
+      "webhookId": "8d9d94ab-2b2e-43b2-9ec7-3be8c2b28b3f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "UYnShcWqPp1Uzo37",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').first().json.id }}",
+        "labelIds": [
+          "IMPORTANT",
+          "CATEGORY_UPDATES"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -1216,
+        96
+      ],
+      "id": "80e85238-809c-4121-9607-34ad8564dbcf",
+      "name": "Add label to message",
+      "webhookId": "b172b9c5-8be1-4c55-b135-2478051ec040",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "UYnShcWqPp1Uzo37",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA",
+          "mode": "list",
+          "cachedResultName": "Clothing Store Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 59480332,
+          "mode": "list",
+          "cachedResultName": "Customers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA/edit#gid=59480332"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Last Order Date": "={{ $now }}",
+            "Address": "={{ $('Edit Fields1').first().json.output.Address }}",
+            "Phone Number": "={{ $('Edit Fields1').first().json.output['Phone Number'] }}",
+            "Email": "={{ $('Edit Fields1').first().json.output.Email }}",
+            "Customer Name": "={{ $('Edit Fields1').first().json.output['Customer Name'] }}",
+            "Customer ID": "={{ $('Gmail Trigger').first().json.id }}",
+            "Order": "Fail"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Customer ID",
+              "displayName": "Customer ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Order Date",
+              "displayName": "Last Order Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order",
+              "displayName": "Order",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -736,
+        96
+      ],
+      "id": "abd588b0-bff7-4c9b-9aa2-e46c49c69251",
+      "name": "Customers",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KqHx0zmONzLS2zKl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA",
+          "mode": "list",
+          "cachedResultName": "Clothing Store Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 59480332,
+          "mode": "list",
+          "cachedResultName": "Customers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA/edit#gid=59480332"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Last Order Date": "={{ $json['Order Date'] }}",
+            "Address": "={{ $json.Address }}",
+            "Phone Number": "={{ $json['Phone Number'] }}",
+            "Email": "={{ $json.Email }}",
+            "Customer Name": "={{ $json['Customer Name'] }}",
+            "Customer ID": "={{ $json['Order ID'] }}",
+            "Order": "Success"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Customer ID",
+              "displayName": "Customer ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Order Date",
+              "displayName": "Last Order Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order",
+              "displayName": "Order",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -880,
+        -240
+      ],
+      "id": "2ef3d5b7-63b3-4f9a-89a8-86d1e7669cf3",
+      "name": "Customers1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KqHx0zmONzLS2zKl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA",
+          "mode": "list",
+          "cachedResultName": "Clothing Store Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Order ID": "={{ $('Gmail Trigger').first().json.id }}",
+            "Customer Name": "={{ $('Edit Fields1').first().json.output['Customer Name'] }}",
+            "Order Date": "={{ $now }}",
+            "Email": "={{ $('Edit Fields1').first().json.output.Email }}",
+            "Phone Number": "={{ $('Edit Fields1').first().json.output['Phone Number'] }}",
+            "Address": "={{ $('Edit Fields1').first().json.output.Address }}",
+            "Cloth Type": "={{ $('Edit Fields1').first().json.output['Cloth Type'] }}",
+            "Size": "={{ $('Edit Fields1').first().json.output.Size }}",
+            "Quantity": "={{ $('Edit Fields1').first().json.output.Quantity }}",
+            "Notes": "={{ $('Edit Fields1').first().json.output.Notes }}",
+            "Tracking Number": "={{ $('Gmail Trigger').first().json.id }}",
+            "Order Status": "Confirmed"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order Date",
+              "displayName": "Order Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cloth Type",
+              "displayName": "Cloth Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Size",
+              "displayName": "Size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Quantity",
+              "displayName": "Quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order Status",
+              "displayName": "Order Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Courier",
+              "displayName": "Courier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tracking Number",
+              "displayName": "Tracking Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1088,
+        -240
+      ],
+      "id": "d752efee-4a00-449b-8431-9aec94f43a7c",
+      "name": "Orders",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KqHx0zmONzLS2zKl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields1').first().json.output.Email }}",
+        "subject": "=Order Confirmed – {{ $('Gmail Trigger').first().json.id }}",
+        "emailType": "text",
+        "message": "=Hi {{ $('Edit Fields1').first().json.output['Customer Name'] }},\n\nYour order has been successfully confirmed ✅\n\nOrder ID: {{ $('Gmail Trigger').first().json.id }}\nCloth: {{ $('Edit Fields1').first().json.output['Cloth Type'] }}\nSize: {{ $('Edit Fields1').first().json.output.Size }}\nQuantity: {{ $('Edit Fields1').first().json.output.Quantity }}\n\nWe’ll notify you once the order is handed over for delivery.\n\nThank you for shopping with us ❤️\n\n– Clothing Store Team\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -176,
+        -240
+      ],
+      "id": "48d5aa99-1bd0-4ede-b072-606ac97a1e8a",
+      "name": "Send a message1",
+      "webhookId": "5e3124f8-4608-4209-b37a-bef239612283",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "UYnShcWqPp1Uzo37",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').first().json.id }}",
+        "labelIds": [
+          "IMPORTANT",
+          "CATEGORY_UPDATES"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -400,
+        -240
+      ],
+      "id": "41abe512-77c8-4505-9d9c-c859512a7621",
+      "name": "Add label to message1",
+      "webhookId": "fb328bff-2a5f-4310-a428-180d31de4ed5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "UYnShcWqPp1Uzo37",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA",
+          "mode": "list",
+          "cachedResultName": "Clothing Store Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1909919104,
+          "mode": "list",
+          "cachedResultName": "Email Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA/edit#gid=1909919104"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Order ID": "={{ $('Gmail Trigger').first().json.id }}",
+            "Sent To": "={{ $('Edit Fields1').first().json.output.Email }}",
+            "Sent Date": "={{$now}}",
+            "Status": "Success",
+            "Email Type": "={{ $('Edit Fields1').first().json.output['Cloth Type'] }}"
+          },
+          "matchingColumns": [
+            "Order ID"
+          ],
+          "schema": [
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email Type",
+              "displayName": "Email Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Sent To",
+              "displayName": "Sent To",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sent Date",
+              "displayName": "Sent Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -624,
+        -240
+      ],
+      "id": "c7647934-7cbb-4fe9-a01c-b0dcab83804f",
+      "name": "Email log",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KqHx0zmONzLS2zKl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA",
+          "mode": "list",
+          "cachedResultName": "Clothing Store Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1909919104,
+          "mode": "list",
+          "cachedResultName": "Email Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nhDYQFV5krDr0NBZiOnfSPeii3vkvZXC9Iyc7poyvGA/edit#gid=1909919104"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Order ID": "={{ $('Gmail Trigger').first().json.id }}",
+            "Sent To": "={{ $('Edit Fields1').first().json.output.Email }}",
+            "Sent Date": "={{$now}}",
+            "Status": "Faile",
+            "Email Type": "={{ $('Edit Fields1').first().json.output['Cloth Type'] }}"
+          },
+          "matchingColumns": [
+            "Order ID"
+          ],
+          "schema": [
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email Type",
+              "displayName": "Email Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sent To",
+              "displayName": "Sent To",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sent Date",
+              "displayName": "Sent Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -512,
+        96
+      ],
+      "id": "fe55141a-b217-417a-a361-40ebe2b80980",
+      "name": "Email log1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KqHx0zmONzLS2zKl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## This section uses AI to:\n\n• Read and understand incoming customer order emails\n• Extract structured order details (name, product, size, quantity, etc.)\n• Classify the request as a valid order\n• Check product availability from the Products sheet\n• Decide the next action:\n   → Product Available\n   → Product Not Available\n\nThe decision from this block controls which email flow will be triggered next.\n",
+        "height": 464,
+        "width": 2832
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1872,
+        -832
+      ],
+      "typeVersion": 1,
+      "id": "251f210d-5eac-4b0a-af1a-a359707657e5",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## This flow runs ONLY if the product is available.\n\nActions:\n• Generate Order ID and order date\n• Save order details to Orders sheet\n• Update customer information\n• Send order confirmation (success) email to the customer\n• Label the email as \"Order Confirmed\"\n\nResult:\nOrder is accepted and moves to processing/delivery stage.\n",
+        "height": 288,
+        "width": 2832,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1872,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "5f7e9010-5e34-48d6-a9c1-3aa7c09bd474",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## This flow runs ONLY if the product is NOT available.\n\nActions:\n• Skip order creation\n• Send a short out-of-stock email to the customer\n• Offer options:\n   → Wait for restock\n   → Choose another product\n   → Cancel the order\n• Label the email as \"Out of Stock\"\n\nResult:\nCustomer is informed clearly without creating an order entry.\n\n",
+        "height": 288,
+        "width": 2832,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1872,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "857564ec-02d6-483a-85b5-cf8333fd0887",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## This flow handles emails that are NOT customer orders.\n\nActions:\n• AI classifies the email as non-order\n  (inquiries, promotions, spam, greetings, etc.)\n• No order data is extracted\n• No Google Sheet entry is created\n• Email is labeled as \"Not an Order\"\n• Workflow ends safely without further action\n\nResult:\nInbox stays clean and only valid orders are processed.\n",
+        "height": 304,
+        "width": 2832,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1872,
+        336
+      ],
+      "typeVersion": 1,
+      "id": "df069a17-9947-4d3a-aa17-d1e6c2e29305",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "# 👕 Clothing Store – AI Order Processing Workflow\n\nThis workflow automatically processes incoming clothing store order emails using AI.\n",
+        "height": 128,
+        "width": 880,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -944,
+        -1008
+      ],
+      "typeVersion": 1,
+      "id": "c5194a6b-5b53-42bd-8cae-453fc9cebae0",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "sizes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Orders",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add label to message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "sizes": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add label to message": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Customers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Orders": {
+      "main": [
+        [
+          {
+            "node": "Customers1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customers1": {
+      "main": [
+        [
+          {
+            "node": "Email log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add label to message1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Operation, do nothing": {
+      "main": [
+        []
+      ]
+    },
+    "Email log": {
+      "main": [
+        [
+          {
+            "node": "Add label to message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customers": {
+      "main": [
+        [
+          {
+            "node": "Email log1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "availableInMCP": false
+  },
+  "versionId": "f3d69626-2f86-40db-b5b6-fed04ef135c3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "49c70c618a69933e1159786038dd836360e913cb0e57d36d18a76bcf2e719916"
+  },
+  "id": "NgulHck9GE11HGNr",
+  "tags": []
+}
